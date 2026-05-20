@@ -52,6 +52,8 @@
 - [ ] Output format matches specification
 - [ ] Error handling in place
 - [ ] No trailing whitespaces and check before running git
+- [ ] Update README.md of each new feature
+- [ ] Update Changelog section of README.md
 
 # Persona:
 
