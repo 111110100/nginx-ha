@@ -60,8 +60,19 @@ nginx-conf/
 ## Key SRE Design Choices
 - **Zero Dependencies:** Uses only Python standard library (os, subprocess, tempfile, argparse).
 - **Dynamic Sizing:** Buffers, connections, and cache zones scale mathematically with available RAM, capped at safe enterprise limits to prevent OOM.
-- **Safe Validation:** Spins up a temporary Nginx instance with isolated include paths to run nginx -t without touching your production config.
-- **Sysctl Intelligence:** Recommends kernel-level TCP/file descriptor tuning aligned with worker_rlimit_nofile and role-specific network behavior.
+- **HSTS & CSP Hardening:** Pre-configured `Strict-Transport-Security` and restrictive `Content-Security-Policy` for out-of-the-box A+ security ratings.
+- **Static File Caching:** Implements `open_file_cache` to minimize syscall overhead for high-performance asset delivery.
+- **Proxy/FastCGI Buffer Scaling:** Fine-tuned buffering and `busy_buffers_size` (2x scaling) to prevent disk-I/O bottlenecking during high concurrency.
+- **Safe Validation:** Spins up a temporary Nginx instance with isolated include paths to run `nginx -t` without touching your production config.
+- **Sysctl Intelligence:** Recommends kernel-level TCP/file descriptor tuning aligned with `worker_rlimit_nofile` and role-specific network behavior.
 - **Defense-in-Depth:** Rate limiting zones, header stripping, method whitelisting, and cache-bypass logic for WP admin/API endpoints are pre-wired but easily tunable.
 
-Deploy, monitor X-Cache-Status and upstream_response_time, and adjust zones based on your specific traffic patterns.
+Deploy, monitor `X-Cache-Status` and `upstream_response_time`, and adjust zones based on your specific traffic patterns.
+
+## Changelog
+### v2.1.0 (2026-05-20)
+- **Security:** Added HSTS and hardened CSP headers in `security.conf`.
+- **Performance:** Implemented `open_file_cache` for optimized static asset delivery.
+- **Optimization:** Added FastCGI buffer scaling and optimized `proxy_busy_buffers_size` logic.
+- **Reliability:** Added essential proxy headers (`Host`, `X-Forwarded-For`, etc.) to the proxy template.
+- **Fix:** Resolved `KeyError` during config generation by escaping literal braces in Nginx templates.
